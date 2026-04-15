@@ -1,0 +1,35 @@
+name: Dogfood test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test-composite:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: ./.github/actions/setup-project
+        with:
+          python-version: ${{ matrix.python-version }}
+          project-path: fixture
+      - name: Run fixture tests
+        working-directory: fixture
+        run: uv run pytest
+
+  test-reusable:
+    uses: ./.github/workflows/release-build.yml
+    with:
+      python-version: "3.13"
+      project-path: fixture
+      artifact-name: dogfood-dist
+    # No pypi-token passed — exercises the required: false branch.
